@@ -1,94 +1,36 @@
-# AI-Powered Threat Detection System
+# Can a detector catch an attack it has never seen?
 
-This repository contains a comprehensive Jupyter Notebook that demonstrates an AI-driven approach to network threat detection. The project leverages various machine learning and deep learning models to classify network traffic as either benign or malicious, using the well-established CICIDS2017 dataset.
+Can a decision tree detect attacks of a kind left out of training? Often it cannot, with mean recall falling from **66.92% to 15.88%** for the kinds left out.
 
-## 🚀 Features
+![Recall by attack kind for trees fitted with and without that kind](figures/recall.png)
 
-- **Comprehensive Data Analysis:** In-depth exploratory data analysis (EDA) to understand the dataset's characteristics.
-- **Advanced Feature Engineering:** Creation of new features to improve model performance.
-- **Multiple Model Implementations:** Includes implementations of Random Forest, XGBoost, Neural Networks, and Logistic Regression.
-- **Ensemble Modeling:** Combines the strengths of the top-performing models to create a more robust solution.
-- **Detailed Evaluation:** Thorough evaluation of each model using various metrics, including accuracy, precision, recall, F1-score, and AUC.
-- **Rich Visualizations:** A wide range of visualizations to present the data and results in an intuitive manner.
+The diamonds show how often a tree caught attacks of a kind present in training. Each blue bar shows what happened when that kind was absent from fitting and threshold selection. Both use the same test flows.
 
-## 📊 Dataset
+**Mean recall fell from 66.92% to 15.88%** when each attack kind was withheld, giving all 14 kinds equal weight. For PortScan, detections fell from 18,204 to 22 out of 18,258 test flows.
 
-The project utilizes the **CICIDS2017 dataset**, a benchmark dataset for network intrusion detection research. It contains a variety of network traffic, including both benign and malicious activities. The dataset was preprocessed and cleaned to ensure data quality.
+The chart gives the number of test flows (n) for each kind. Heartbleed had just 2, web SQL injection 5 and Infiltration 7. Excluding these three from the average, recall still fell from **74.79% to 20.21%**.
 
-## 🏁 Getting Started
+With all kinds represented in training, the decision tree reached **0.99612 test average precision** and raised **28.12 false alarms per 10,000 normal flows**. That overall score hides how often the tree missed rare attacks.
 
-This guide will walk you through setting up the project and running the Jupyter Notebook.
+## How the comparison works
 
-### Prerequisites
+- Remove exact repeats and keep matching rounded measurements in the same split, even across ports and labels.
+- Compare a constant baseline, logistic regression and a decision tree by validation average precision. Use the harmonic mean of validation precision and recall to set the alarm threshold.
+- Reserve destination port for a separate check. Port alone scored 0.61194 validation average precision, against 0.168940 for a constant score.
+- See the [executed notebook](network-threats.ipynb) for counts, rare labels and per-kind results.
 
-Make sure you have the following installed on your system:
+These CICIDS2017 flows came from a single laboratory week in July 2017. Related attacks can share patterns, and rare kinds have very few test flows. Live performance is unknown.
 
-- [Python 3.8+](https://www.python.org/downloads/)
-- [Jupyter Notebook](https://jupyter.org/install)
+## Run locally
 
-### Installation
+Follow the [data instructions](data/README.md). In an activated Python environment at the project root, run
 
-1.  **Create a virtual environment (recommended):**
+```sh
+python -m pip install -r requirements.txt
+jupyter nbconvert --execute --to notebook --inplace --ExecutePreprocessor.timeout=-1 network-threats.ipynb
+python -m pytest -q
+```
 
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-    ```
+## Credit
 
-2.  **Install the required libraries:**
-
-    A `requirements.txt` file is not provided, but you can install the necessary libraries using pip:
-
-    ```bash
-    pip install pandas numpy matplotlib seaborn plotly scikit-learn xgboost lightgbm tensorflow imbalanced-learn joblib
-    ```
-
-### Running the Notebook
-
-1.  **Launch Jupyter Notebook:**
-
-    ```bash
-    jupyter notebook
-    ```
-
-2.  **Open the notebook:**
-
-    In the Jupyter Notebook interface, navigate to the `Threat-Detection` directory and open the `threat-detection-nb.ipynb` file.
-
-3.  **Run the cells:**
-
-    You can run the notebook cells sequentially by clicking the "Run" button or by pressing `Shift + Enter`.
-
-## 🤖 Methodology
-
-The project follows a standard machine learning workflow:
-
-1.  **Data Loading and Preprocessing:** The CICIDS2017 dataset is loaded, cleaned, and preprocessed to prepare it for model training.
-2.  **Exploratory Data Analysis (EDA):** EDA is performed to gain insights into the data and identify patterns.
-3.  **Feature Engineering:** New features are created from the existing data to enhance model performance.
-4.  **Model Training:** Several machine learning models are trained on the preprocessed data.
-5.  **Model Evaluation:** The trained models are evaluated using various metrics to assess their performance.
-6.  **Ensemble Modeling:** The top-performing models are combined to create an ensemble model for improved accuracy and robustness.
-
-## 📈 Results
-
-The project demonstrates that machine learning models can be highly effective in detecting network threats. The Random Forest and XGBoost models, in particular, show excellent performance, with high recall and F1-scores. The ensemble model further improves upon the individual models' performance.
-
-Here are some of the key visualizations from the project:
-
-**Network Traffic Dataset Overview**
-![Network Traffic Dataset - Comprehensive Overview](Threat-Detection/output/Network%20Traffic%20Dataset%20-%20Comprehensive%20Overview.png)
-
-**Top 20 Feature Importance**
-![Top 20 Feature Importance (Random Forest)](Threat-Detection/output/Top%2020%20Feature%20Importance%20(Random%20Forest).png)
-
-**Confusion Matrix Analysis**
-![Confusion Matrix Analysis - Top Model](Threat-Detection/output/Confusion%20Matrix%20Analysis%20-%20Top%20Model.png)
-
-## 🤝 Contributing
-
-Contributions are welcome! If you have any suggestions or improvements, please feel free to open an issue or submit a pull request.
-
-## 📄 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+Data from the Canadian Institute for Cybersecurity, University of New Brunswick. Cite Sharafaldin, Lashkari and Ghorbani, *Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization*, ICISSP 2018. The MIT licence applies to the code.

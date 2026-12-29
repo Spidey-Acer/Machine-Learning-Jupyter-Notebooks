@@ -1,1 +1,8 @@
-Threat-Detection/dataset
+data/
+!data/
+data/*
+!data/README.md
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
